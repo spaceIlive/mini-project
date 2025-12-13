@@ -31,4 +31,5 @@ variable "mongo_password" {
 }
 variable "mongo_pv_host_path" {
   type = string
+  default = "/tmp/dummy"
 }
