@@ -4,12 +4,12 @@ resource "kubernetes_deployment" "frontend" {
     namespace = kubernetes_namespace.vidshare.metadata[0].name
   }
   spec {
-    replicas = 1
     selector {
       match_labels = {
         app = "frontend"
       }
     }
+    replicas = 1
     template {
       metadata {
         labels = {
@@ -17,10 +17,13 @@ resource "kubernetes_deployment" "frontend" {
         }
       }
       spec {
+        image_pull_secrets {
+          name = kubernetes_secret.aws_ecr_cred.metadata[0].name
+        }
         container {
           name = "frontend"
           image = var.frontend_image
-          image_pull_policy = "Never"
+          image_pull_policy = "Always"
           port {
             container_port = 80
           }
@@ -57,13 +60,13 @@ resource "kubernetes_service" "frontend" {
   }
   spec {
     type = "NodePort"
+    selector = {
+      app = "frontend"
+    }
     port {
       port = 80
       target_port = 80
       node_port = 30030
-    }
-    selector = {
-      app = "frontend"
     }
   }
 }

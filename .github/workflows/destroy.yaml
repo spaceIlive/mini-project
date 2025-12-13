@@ -1,0 +1,52 @@
+name: Vidshare App Destroy Pipeline
+
+on:
+  workflow_dispatch:
+
+jobs:
+  destroy:
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.6
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: arn:aws:iam::975049962487:role/cas3135-2019147605-gha-role
+
+      - name: Setup Kubeconfig
+        env:
+          KUBECONFIG_BASE64: ${{ secrets.KUBECONFIG_BASE64 }}
+        run: |
+          echo "${KUBECONFIG_BASE64}" | base64 --decode > /tmp/kubeconfig
+          echo "TF_VAR_kubernetes_config_path=/tmp/kubeconfig" >> $GITHUB_ENV
+
+      - name: Set Terraform Variables
+        run: |
+          echo "TF_VAR_aws_region=${{ vars.AWS_REGION }}" >> $GITHUB_ENV
+          echo "TF_VAR_backend_image=dummy-be:latest" >> $GITHUB_ENV
+          echo "TF_VAR_frontend_image=dummy-fe:latest" >> $GITHUB_ENV
+          echo "TF_VAR_backend_url=${{ vars.BACKEND_URL }}" >> $GITHUB_ENV
+          echo "TF_VAR_backend_port=4000" >> $GITHUB_ENV
+
+      - name: Terraform Init
+        run: |
+          cd infra/IaC && terraform init
+
+      - name: Terraform Destroy
+        run: |
+          cd infra/IaC && terraform destroy -auto-approve
+

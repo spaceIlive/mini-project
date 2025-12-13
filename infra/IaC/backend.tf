@@ -14,12 +14,12 @@ resource "kubernetes_deployment" "backend" {
     namespace = kubernetes_namespace.vidshare.metadata[0].name
   }
   spec {
-    replicas = 1
     selector {
       match_labels = {
         app = "backend"
       }
     }
+    replicas = 1
     template {
       metadata {
         labels = {
@@ -27,22 +27,19 @@ resource "kubernetes_deployment" "backend" {
         }
       }
       spec {
+        image_pull_secrets {
+          name = kubernetes_secret.aws_ecr_cred.metadata[0].name
+        }
         container {
-          name  = "backend"
+          name = "backend"
           image = var.backend_image
-          image_pull_policy = "Never"
+          image_pull_policy = "Always"
           port {
             container_port = var.backend_port
           }
           env_from {
             config_map_ref {
-              # name=backend-config라는 구문 안에 있는 환경변수들을 자동으로 이 pod에 환경변수로 주입
               name = kubernetes_config_map.backend_config.metadata[0].name
-            }
-          }
-          env_from {
-            secret_ref {
-              name = kubernetes_secret.mongo_secrets.metadata[0].name
             }
           }
           readiness_probe {
@@ -74,13 +71,13 @@ resource "kubernetes_service" "backend" {
   }
   spec {
     type = "NodePort"
+    selector = {
+      app = "backend"
+    }
     port {
       port = var.backend_port
       target_port = var.backend_port
       node_port = 30031
-    }
-    selector = {
-      app = "backend"
     }
   }
 }

@@ -1,6 +1,9 @@
-variable "kubeconfig_path" {
+variable "kubernetes_config_path" {
   type = string
   default = "~/.kube/config"
+}
+variable "aws_region" {
+  type = string
 }
 variable "backend_image" {
   type = string
