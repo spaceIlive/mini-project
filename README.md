@@ -12,3 +12,5 @@ It includes a frontend implemented with Vite (+ React) and a backend based on Ex
 In the final phase of your project, you will connect the application to a MongoDB shared by all our participants. Video clips shared by participants can be viewed in a list, and you can also register a video clip by pasting a Youtube URL and submit the form (by clicking the "Add" button). Note that our app checks whether the URL given corresonds to a valid Youtube link format. (Otherwise it is rejected).
 
 What you will need to do will be described in the final weeks of the lectures. In addition, [a brief guide documemt](https://opaque-countess-7c0.notion.site/Mini-Project-2b81dad5c4cd80ea9d5ac7e1435d637c) will be provided. Have fun!
+
+..
