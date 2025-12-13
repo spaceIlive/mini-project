@@ -66,4 +66,3 @@ jobs:
       - name: Terraform Apply
         run: |
           cd infra/IaC && terraform apply -auto-approve
-
