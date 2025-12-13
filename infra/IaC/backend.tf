@@ -42,6 +42,11 @@ resource "kubernetes_deployment" "backend" {
               name = kubernetes_config_map.backend_config.metadata[0].name
             }
           }
+          env_from {
+            secret_ref {
+              name = kubernetes_secret.mongo_secrets.metadata[0].name
+            }
+          }
           readiness_probe {
             http_get {
               path = "/api/health"
