@@ -1,10 +1,10 @@
-kubeconfig_path = "~/.kube/config"
+kubernetes_config_path = "~/.kube/config"
 
 backend_image = "backend_test:latest"
 frontend_image = "frontend_test:latest"
 
 backend_url = "http://localhost:30031/api"
-backend_port = "4000"
+backend_port = 4000
 
 mongo_host = "mongo-svc"
 mongo_database = "admin"

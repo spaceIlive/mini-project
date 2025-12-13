@@ -1,0 +1,72 @@
+name: Vidshare App CD Pipeline
+
+on:
+  workflow_run:
+    workflows: ["Vidshare App CI Pipeline"]
+    types:
+      - completed
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download Image URI Artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: image-uris
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Determine Image URIs
+        run: |
+          IMAGE_URI_BE=$(cat image_uri_be.txt)
+          IMAGE_URI_FE=$(cat image_uri_fe.txt)
+          echo "TF_VAR_backend_image=${IMAGE_URI_BE}" >> $GITHUB_ENV
+          echo "TF_VAR_frontend_image=${IMAGE_URI_FE}" >> $GITHUB_ENV
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: arn:aws:iam::975049962487:role/cas3135-2019147605-gha-role
+
+      - name: Setup Kubeconfig
+        env:
+          KUBECONFIG_BASE64: ${{ secrets.KUBECONFIG_BASE64 }}
+        run: |
+          echo "${KUBECONFIG_BASE64}" | base64 --decode > /tmp/kubeconfig
+          echo "TF_VAR_kubernetes_config_path=/tmp/kubeconfig" >> $GITHUB_ENV
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.6
+
+      - name: Set Environment Variables for Terraform
+        run: |
+          echo "TF_VAR_aws_region=${{ vars.AWS_REGION }}" >> $GITHUB_ENV
+          echo "TF_VAR_backend_url=${{ vars.BACKEND_URL }}" >> $GITHUB_ENV
+          echo "TF_VAR_backend_port=4000" >> $GITHUB_ENV
+          echo "TF_VAR_mongo_host=${{ secrets.MONGO_HOST }}" >> $GITHUB_ENV
+          echo "TF_VAR_mongo_database=${{ secrets.MONGO_DATABASE }}" >> $GITHUB_ENV
+          echo "TF_VAR_mongo_user=${{ secrets.MONGO_USER }}" >> $GITHUB_ENV
+          echo "TF_VAR_mongo_password=${{ secrets.MONGO_PASSWORD }}" >> $GITHUB_ENV
+
+      - name: Terraform Init
+        run: |
+          cd infra/IaC && terraform init
+
+      - name: Terraform Apply
+        run: |
+          cd infra/IaC && terraform apply -auto-approve
