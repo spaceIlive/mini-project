@@ -41,6 +41,10 @@ jobs:
           echo "TF_VAR_frontend_image=dummy-fe:latest" >> $GITHUB_ENV
           echo "TF_VAR_backend_url=${{ vars.BACKEND_URL }}" >> $GITHUB_ENV
           echo "TF_VAR_backend_port=4000" >> $GITHUB_ENV
+          echo "TF_VAR_mongo_host=${{ secrets.MONGO_HOST }}" >> $GITHUB_ENV
+          echo "TF_VAR_mongo_database=${{ secrets.MONGO_DATABASE }}" >> $GITHUB_ENV
+          echo "TF_VAR_mongo_user=${{ secrets.MONGO_USER }}" >> $GITHUB_ENV
+          echo "TF_VAR_mongo_password=${{ secrets.MONGO_PASSWORD }}" >> $GITHUB_ENV
 
       - name: Terraform Init
         run: |
