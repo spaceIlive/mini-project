@@ -13,4 +13,4 @@ In the final phase of your project, you will connect the application to a MongoD
 
 What you will need to do will be described in the final weeks of the lectures. In addition, [a brief guide documemt](https://opaque-countess-7c0.notion.site/Mini-Project-2b81dad5c4cd80ea9d5ac7e1435d637c) will be provided. Have fun!
 
-..
+...
